@@ -8,10 +8,12 @@ import { Card } from "@/components/ui/card";
 import { GlassHeader } from "@/components/ui/glass-header";
 import { GlassChip } from "@/components/ui/glass-chip";
 import BallotBuilder from "@/components/ballot-builder";
+import SubmitNoticePopup, { type SubmitNotice } from "@/components/submit-notice-popup";
 import ElectionClosedNotice from "@/components/election-closed-notice";
 import { subscribeToElectionChanges } from "@/lib/election-realtime";
 import { getElectionViewStatus } from "@/lib/election-view";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import { getVisitorId, loadVisitorAgent } from "@/lib/visitor-id";
 import type { ElectionData } from "@/lib/types";
 import { useLocale } from "@/components/locale/locale-provider";
 import { apiErrorMessage } from "@/lib/i18n";
@@ -26,7 +28,10 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
   translateRef.current = t;
   const [election, setElection] = useState<ElectionData | null>(initial.ok ? initial.data.election : null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(initial.ok ? "" : apiErrorMessage(locale, initial.code));
+  const [loadError, setLoadError] = useState(initial.ok ? "" : apiErrorMessage(locale, initial.code));
+  // Kept apart from loadError so that background refreshes don't erase them.
+  const [ballotError, setBallotError] = useState("");
+  const [submitError, setSubmitError] = useState<SubmitNotice | null>(null);
   const [sending, setSending] = useState(false);
   const snapshotRequest = useRef(0);
   const electionViewStatus = getElectionViewStatus(election);
@@ -36,7 +41,7 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
       const requestId = ++snapshotRequest.current;
       if (typeof showLoading === "boolean" ? showLoading : true)
         setLoading(true);
-      setError("");
+      setLoadError("");
       try {
         const response = await getActiveElection();
         if (!response.ok)
@@ -45,7 +50,7 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
         setElection(response.data.election);
       } catch (e) {
         if (requestId !== snapshotRequest.current) return;
-        setError(
+        setLoadError(
           e instanceof Error
             ? e.message
             : translateRef.current("cannotLoadCandidates"),
@@ -56,6 +61,15 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
     },
     [],
   );
+  // A rejection belongs to one election; don't carry it into the next.
+  useEffect(() => {
+    setBallotError("");
+    setSubmitError(null);
+  }, [election?.id]);
+  // Prepare the device identifier early; submitting retries if this fails.
+  useEffect(() => {
+    loadVisitorAgent().catch(() => {});
+  }, []);
   useEffect(() => {
     const client = getSupabaseBrowser();
     const unsubscribe = client ? subscribeToElectionChanges(client, () => {
@@ -77,14 +91,27 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
   async function submitVote(candidateIds: string[]) {
     if (!election) return false;
     setSending(true);
-    setError("");
+    setBallotError("");
+    setSubmitError(null);
     try {
-      const response = await submitBallot(election.id, candidateIds);
-      if (!response.ok) throw new Error(apiErrorMessage(locale, response.code));
+      const visitorId = await getVisitorId().catch(() => {
+        throw new Error(apiErrorMessage(locale, "VISITOR_ID_REQUIRED"));
+      });
+      const response = await submitBallot(election.id, candidateIds, visitorId);
+      if (!response.ok) {
+        const message = apiErrorMessage(locale, response.code);
+        // An earlier vote is not a failed send, so the popup only says that.
+        if (response.code !== "ALREADY_VOTED") throw new Error(message);
+        setSubmitError({ title: message });
+        return false;
+      }
       router.replace("/thanks");
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("cannotSubmitVote"));
+      setSubmitError({
+        title: t("submitFailedTitle"),
+        detail: e instanceof Error ? e.message : t("cannotSubmitVote"),
+      });
       return false;
     } finally {
       setSending(false);
@@ -132,9 +159,9 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
           <LoaderCircle size={28} className="animate-spin" aria-hidden="true" />
           <span className="sr-only">{t("loadingCandidates")}</span>
         </Card>
-      ) : error && !election ? (
+      ) : loadError && !election ? (
         <Card className="mx-auto mt-8 max-w-xl p-6 text-center">
-          <p role="alert">{error}</p>
+          <p role="alert">{loadError}</p>
           <Button className="mt-4" variant="secondary" onClick={loadElection}>
             {t("reload")}
           </Button>
@@ -154,12 +181,16 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
       ) : election?.status === "opened" ? (
         <BallotBuilder
           candidates={election.candidates ?? []}
-          error={error}
-          setError={setError}
+          error={ballotError || loadError}
+          setError={setBallotError}
           sending={sending}
           onSubmit={submitVote}
         />
       ) : null}
+      <SubmitNoticePopup
+        notice={submitError}
+        onClose={() => setSubmitError(null)}
+      />
     </main>
   );
 }

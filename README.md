@@ -10,7 +10,7 @@ The interface supports Vietnamese and Traditional Chinese. Vietnamese is the def
 
 1. Install Node.js 20 or later, then install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local` and fill in the Supabase project URL, public anon key, server service-role key, admin passcode, and a long random session secret. The example passcode is `1234`; replace it before deployment. Never prefix the service-role key or admin secrets with `NEXT_PUBLIC_`.
-3. In the Supabase SQL Editor, run the setup scripts described in [Supabase setup](supabase/README.md), including `supabase/sql/007_candidate_bilingual_names.sql`. Existing single-name candidate rows must be cleared before migration 007; it stops without deleting them if any remain.
+3. In the Supabase SQL Editor, run the setup scripts described in [Supabase setup](supabase/README.md), including `supabase/sql/007_candidate_bilingual_names.sql` and `supabase/sql/008_vote_visitor_id.sql`. Existing single-name candidate rows must be cleared before migration 007; it stops without deleting them if any remain.
 4. In Supabase project settings, ensure Realtime is enabled. After a vote commits, the server sends a REST Broadcast using `httpSend` to the public channel named `election-<election UUID>` with the `vote-recorded` event; the event contains only the election ID and never ballot selections. No table replication/publication is required for this Broadcast design.
 5. Start the app with `npm run dev`. Open `/admin` to enter the configured PIN, then use `/import-file` to import a roster. The voter page is `/vote`; the protected results dashboard is `/dashboard`.
 
@@ -43,4 +43,18 @@ adaptations, and browser fallbacks.
 
 To close an active election manually, run `update public.elections set status = 'closed', closed_at = now() where status = 'opened';` in the Supabase SQL Editor. Keep the vote tables if the results need to be retained.
 
-Anonymous voting intentionally does not enforce one ballot per person. Anyone who can access the voter page can submit another valid ballot.
+## One ballot per device
+
+Each ballot carries a `visitorId` generated in the browser by [FingerprintJS](https://github.com/fingerprintjs/fingerprintjs) (open source, with usage monitoring disabled) and stored in `votes.visitor_id`. A second ballot with the same identifier in the same election is rejected with “Bạn đã vote trước đó rồi”. A new election, or an administrator reset, lets the device vote again. A browser that cannot generate the identifier cannot vote.
+
+This limits devices, not people:
+
+- **Wrongly blocked voters.** Phones with the same model, system, browser, and settings may produce the same identifier, so the second owner is told they already voted. The open-source library is significantly less accurate than the commercial product. Test with several similar phones before a real election, and decide how affected voters will cast their ballot.
+- **Shared devices** can submit only one ballot per election, so each voter needs their own.
+- **Evasion is easy.** Another browser or changed browser settings can yield a new identifier, and the value is sent by the client, so it can be forged.
+
+Stored ballots are no longer fully anonymous: `visitor_id` links a device to its selections. Only the server can read it.
+
+### Upgrading an existing deployment
+
+While no election is open, run `supabase/sql/008_vote_visitor_id.sql` and deploy this version at the same time. Voting fails if only one of the two is in place.

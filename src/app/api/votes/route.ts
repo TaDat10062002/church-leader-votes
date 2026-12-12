@@ -8,7 +8,7 @@ import {
 } from "@/lib/election-cache";
 
 export async function POST(request: Request) {
-  let body: { electionId?: string; candidateIds?: string[] };
+  let body: { electionId?: string; candidateIds?: string[]; visitorId?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -18,13 +18,20 @@ export async function POST(request: Request) {
     return apiError("VOTE_INVALID", 400);
   const invalid = validateBallot(body.candidateIds);
   if (invalid) return apiError(invalid, 400);
+  const visitorId =
+    typeof body.visitorId === "string" ? body.visitorId.trim() : "";
+  if (!visitorId || visitorId.length > 128)
+    return apiError("VISITOR_ID_REQUIRED", 400);
   try {
     const supabase = getSupabaseAdmin();
     const { data: voteId, error } = await supabase.rpc("cast_vote", {
       p_election_id: body.electionId,
       p_candidate_ids: body.candidateIds,
+      p_visitor_id: visitorId,
     });
     if (error) {
+      if (error.message.includes("ALREADY_VOTED"))
+        return apiError("ALREADY_VOTED", 409);
       const code = [
         "BALLOT_EMPTY",
         "BALLOT_SIZE_INVALID",

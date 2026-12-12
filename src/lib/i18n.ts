@@ -43,11 +43,11 @@ const vi = {
   electionClosed: "Kỳ bầu chọn đã đóng",
   electionClosedDescription: "Hiện không nhận phiếu. Vui lòng chờ thông báo tiếp theo từ ban tổ chức.",
   candidateList: "Danh sách ứng viên",
-  tapToAdd: "Chạm một lần để thêm vào phiếu",
+  tapToAdd: "Chạm để thêm vào phiếu, chạm lần nữa để bỏ chọn",
   candidateCount: "{count} ứng viên",
   candidate: "Ứng viên {index}",
   candidateSelected: ", đã có trong phiếu",
-  candidateSelectedAt: ", đã chọn ở vị trí {slot}",
+  candidateSelectedAt: ", đã chọn ở vị trí {slot}, chạm để bỏ chọn",
   tapToSelect: ", chạm để chọn",
   ballotSlot: "Ô phiếu {index}",
   slotEmpty: ", còn trống",
@@ -162,6 +162,9 @@ const vi = {
   apiErrorElectionClosed: "Kỳ bầu chọn hiện không mở.",
   apiErrorCandidateInvalid: "Danh sách lựa chọn không hợp lệ. Hãy tải lại trang.",
   apiErrorVoteSave: "Không lưu được phiếu. Vui lòng thử lại.",
+  apiErrorAlreadyVoted: "Bạn đã vote trước đó rồi",
+  submitFailedTitle: "Chưa gửi được phiếu",
+  apiErrorVisitorId: "Không nhận diện được thiết bị. Vui lòng thử lại hoặc dùng trình duyệt khác.",
   apiErrorChooseXlsx: "Vui lòng chọn file Excel .xlsx.",
   apiErrorXlsxLimit: "Chỉ hỗ trợ file .xlsx tối đa 10 MB.",
   apiErrorWorkbook: "Không đọc được workbook. Hãy kiểm tra file .xlsx và thử lại.",
@@ -230,11 +233,11 @@ const zhTW: Record<MessageKey, string> = {
   electionClosed: "投票已結束",
   electionClosedDescription: "目前不接受選票。請等待主辦單位的後續通知。",
   candidateList: "候選人名單",
-  tapToAdd: "點一下即可加入選票",
+  tapToAdd: "點一下加入選票，再點一下即可移除",
   candidateCount: "{count} 位候選人",
   candidate: "候選人 {index}",
   candidateSelected: "，已在選票中",
-  candidateSelectedAt: "，已選於第 {slot} 格",
+  candidateSelectedAt: "，已選於第 {slot} 格，點選以移除",
   tapToSelect: "，點選以加入",
   ballotSlot: "選票第 {index} 格",
   slotEmpty: "，空白",
@@ -349,6 +352,9 @@ const zhTW: Record<MessageKey, string> = {
   apiErrorElectionClosed: "目前未開放投票。",
   apiErrorCandidateInvalid: "候選人名單無效，請重新載入頁面。",
   apiErrorVoteSave: "無法儲存選票，請再試一次。",
+  apiErrorAlreadyVoted: "您之前已經投過票了",
+  submitFailedTitle: "選票未送出",
+  apiErrorVisitorId: "無法識別您的裝置。請再試一次或改用其他瀏覽器。",
   apiErrorChooseXlsx: "請選擇 .xlsx Excel 檔案。",
   apiErrorXlsxLimit: "僅支援不超過 10 MB 的 .xlsx 檔案。",
   apiErrorWorkbook: "無法讀取活頁簿，請確認 .xlsx 檔案後再試一次。",
@@ -411,7 +417,7 @@ export function formatTime(locale: Locale, value: Date): string {
 export type ApiErrorCode =
   | "REQUEST_INVALID" | "ADMIN_UNAUTHORIZED" | "ADMIN_LOGIN_REJECTED" | "ADMIN_SESSION_CREATE_FAILED"
   | "VOTE_INVALID" | "BALLOT_EMPTY" | "BALLOT_SIZE_INVALID" | "DUPLICATE_CANDIDATE" | "ELECTION_NOT_OPEN"
-  | "CANDIDATE_NOT_IN_ELECTION" | "VOTE_SAVE_FAILED" | "XLSX_REQUIRED" | "XLSX_LIMIT"
+  | "CANDIDATE_NOT_IN_ELECTION" | "VOTE_SAVE_FAILED" | "VISITOR_ID_REQUIRED" | "ALREADY_VOTED" | "XLSX_REQUIRED" | "XLSX_LIMIT"
   | "WORKBOOK_INVALID" | "WORKBOOK_SHEET_MISSING" | "ROSTER_COLUMNS_MISSING" | "ROSTER_ROW_IMAGE_FORMAT" | "ROSTER_ROW_ERRORS"
   | "ROSTER_ROW_REQUIRED" | "ROSTER_ROW_IMAGE_INVALID" | "ROSTER_NO_CANDIDATES" | "ELECTION_CANDIDATES_INVALID"
   | "ELECTION_CANDIDATE_REQUIRED" | "IMAGE_TOO_LARGE" | "IMAGE_URL_INVALID" | "ELECTION_ALREADY_OPEN" | "ELECTION_START_FAILED"
@@ -421,7 +427,7 @@ const apiErrorMessages: Partial<Record<ApiErrorCode, MessageKey>> = {
   REQUEST_INVALID: "apiErrorInvalid", ADMIN_UNAUTHORIZED: "apiErrorUnauthorized", ADMIN_LOGIN_REJECTED: "apiErrorLogin",
   ADMIN_SESSION_CREATE_FAILED: "apiErrorSession", VOTE_INVALID: "apiErrorVote", BALLOT_EMPTY: "apiErrorBallotEmpty",
   BALLOT_SIZE_INVALID: "apiErrorBallotSize", DUPLICATE_CANDIDATE: "apiErrorDuplicate", ELECTION_NOT_OPEN: "apiErrorElectionClosed",
-  CANDIDATE_NOT_IN_ELECTION: "apiErrorCandidateInvalid", VOTE_SAVE_FAILED: "apiErrorVoteSave", XLSX_REQUIRED: "apiErrorChooseXlsx",
+  CANDIDATE_NOT_IN_ELECTION: "apiErrorCandidateInvalid", VOTE_SAVE_FAILED: "apiErrorVoteSave", VISITOR_ID_REQUIRED: "apiErrorVisitorId", ALREADY_VOTED: "apiErrorAlreadyVoted", XLSX_REQUIRED: "apiErrorChooseXlsx",
   XLSX_LIMIT: "apiErrorXlsxLimit", WORKBOOK_INVALID: "apiErrorWorkbook", WORKBOOK_SHEET_MISSING: "apiErrorSheet",
   ROSTER_COLUMNS_MISSING: "apiErrorColumns", ROSTER_ROW_IMAGE_FORMAT: "apiErrorRowImage", ROSTER_ROW_REQUIRED: "apiErrorRowMissing",
   ROSTER_ROW_IMAGE_INVALID: "apiErrorRowImageUrl", ROSTER_NO_CANDIDATES: "apiErrorNoCandidates", ELECTION_CANDIDATES_INVALID: "apiErrorStartCandidates",

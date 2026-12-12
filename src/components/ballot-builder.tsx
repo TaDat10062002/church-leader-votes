@@ -40,12 +40,11 @@ const CandidateOption = memo(function CandidateOption({
     <button
       type="button"
       data-candidate-id={candidate.id}
-      disabled={selected}
       aria-pressed={selected}
       aria-label={`${name}${selected ? t("candidateSelectedAt", { slot: number(slotIndex + 1) }) : t("tapToSelect")}`}
       className={glassClassName(
         "subtle",
-        `group flex min-h-[7rem] min-w-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 disabled:cursor-default disabled:opacity-100 ${selected ? "border-moss bg-blue-50" : "hover:border-moss/40 hover:bg-slate-50"}`,
+        `group flex min-h-[7rem] min-w-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 ${selected ? "border-moss bg-blue-50" : "hover:border-moss/40 hover:bg-slate-50"}`,
       )}
     >
       <span className="relative block h-12 w-12 shrink-0 sm:h-14 sm:w-14">
@@ -159,8 +158,19 @@ export default function BallotBuilder({
     candidates.map((candidate) => [candidate.id, candidate]),
   );
 
-  function selectCandidate(candidateId: string) {
-    if (slotByCandidate.has(candidateId)) return;
+  function clearSlot(slotIndex: number) {
+    setSlots((current) =>
+      current.map((id, index) => (index === slotIndex ? null : id)),
+    );
+    setError("");
+  }
+
+  function toggleCandidate(candidateId: string) {
+    const selectedIndex = slotByCandidate.get(candidateId);
+    if (selectedIndex !== undefined) {
+      clearSlot(selectedIndex);
+      return;
+    }
     const emptyIndex = slots.findIndex((id) => id === null);
     if (emptyIndex < 0) {
       setError(t("ballotFull"));
@@ -195,12 +205,7 @@ export default function BallotBuilder({
       key={index}
       index={index}
       candidate={id ? byId.get(id) : undefined}
-      onRemove={() => {
-        setSlots((current) =>
-          current.map((value, i) => (i === index ? null : value)),
-        );
-        setError("");
-      }}
+      onRemove={() => clearSlot(index)}
     />
   ));
 
@@ -226,8 +231,8 @@ export default function BallotBuilder({
             const button = (event.target as Element).closest<HTMLButtonElement>(
               "button[data-candidate-id]",
             );
-            if (button && event.currentTarget.contains(button) && !button.disabled) {
-              selectCandidate(button.dataset.candidateId!);
+            if (button && event.currentTarget.contains(button)) {
+              toggleCandidate(button.dataset.candidateId!);
             }
           }}
         >

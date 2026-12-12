@@ -42,8 +42,8 @@ export async function getResults() {
   return result<Results>(await results(await request("/api/admin/results")));
 }
 
-export async function submitBallot(electionId: string, candidateIds: string[]) {
-  return result<{ ok: true }>(await vote(await request("/api/votes", { electionId, candidateIds })));
+export async function submitBallot(electionId: string, candidateIds: string[], visitorId: string) {
+  return result<{ ok: true }>(await vote(await request("/api/votes", { electionId, candidateIds, visitorId })));
 }
 
 export async function loginAdmin(passcode: string) {
