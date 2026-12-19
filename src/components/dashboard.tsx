@@ -16,9 +16,10 @@ import {
   Vote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { GlassChip } from "@/components/ui/glass-chip";
-import { GlassHeader } from "@/components/ui/glass-header";
+import { Card, Surface } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import { Chip } from "@/components/ui/chip";
+import { AppHeader } from "@/components/ui/app-header";
 import {
   DashboardChartOrientationSwitch,
   DashboardResultsChart,
@@ -148,15 +149,15 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
   }
   return (
     <main className="mx-auto min-h-dvh max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <GlassHeader className="flex flex-nowrap items-center justify-between gap-2 sm:flex-wrap sm:gap-3">
+      <AppHeader rowClassName="flex-wrap gap-2 sm:gap-3">
         <a
           href="/dashboard"
           aria-label={t("dashboard")}
           className="flex shrink-0 items-center gap-2 sm:gap-3"
         >
-          <GlassChip className="grid size-9 shrink-0 place-items-center rounded-full bg-moss/10 text-moss sm:size-10">
+          <Chip className="grid size-9 shrink-0 place-items-center rounded-full bg-moss/10 text-moss sm:size-10">
             <Church size={19} />
-          </GlassChip>
+          </Chip>
           <span className="hidden sm:block">
             <span className="block text-sm font-semibold text-ink">
               {t("dashboard")}
@@ -175,7 +176,8 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
               setResetOpen(true);
             }}
             aria-haspopup="dialog"
-            className="min-h-0 size-10 rounded-full p-0 sm:min-h-11 sm:size-auto sm:rounded-2xl sm:px-5"
+            size="md"
+            className="w-10 !px-0 sm:w-auto sm:!px-5"
           >
             <Trash2 size={16} />
             <span className="hidden sm:inline">{t("rerunElection")}</span>
@@ -184,7 +186,8 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
             variant="secondary"
             aria-label={t("candidateList")}
             onClick={() => router.push("/import-file")}
-            className="min-h-0 size-10 rounded-full p-0 sm:min-h-11 sm:size-auto sm:rounded-2xl sm:px-5"
+            size="md"
+            className="w-10 !px-0 sm:w-auto sm:!px-5"
           >
             <Users size={16} />
             <span className="hidden sm:inline">{t("candidateListShort")}</span>
@@ -193,13 +196,14 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
             variant="ghost"
             onClick={logout}
             aria-label={t("logout")}
-            className="min-h-0 size-10 rounded-full p-0 sm:min-h-11 sm:size-auto sm:rounded-2xl sm:px-5"
+            size="md"
+            className="w-10 !px-0 sm:w-auto sm:!px-5"
           >
             <LogOut size={17} />
             <span className="hidden sm:inline">{t("logout")}</span>
           </Button>
         </div>
-      </GlassHeader>
+      </AppHeader>
       <section className="mt-8 flex flex-col justify-between gap-4 sm:mt-12 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-bold uppercase tracking-[.2em] text-moss">
@@ -216,14 +220,13 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-moss" />
           </span>
           {updated ? t("updatedAt", { time: time(updated) }) : t("connecting")}
-          <Button
-            variant="ghost"
+          <IconButton
+            size="md"
             onClick={refresh}
-            className="size-11 rounded-full p-0"
             aria-label={t("reloadResults")}
           >
             <RefreshCw size={15} />
-          </Button>
+          </IconButton>
         </div>
       </section>
       {error && (
@@ -239,7 +242,7 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
           <RefreshCw className="animate-spin" />
         </Card>
       ) : !data.election ? (
-        <Card glassVariant="frosted" className="mt-8 p-8 text-center">
+        <Card className="mt-8 p-8 text-center">
           <p className="font-semibold">{t("noOpenElection")}</p>
           <Button className="mt-4" onClick={() => router.push("/import-file")}>
             {t("importList")}
@@ -249,27 +252,27 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
         <>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Card className="p-4 sm:p-5">
-              <GlassChip className="grid h-9 w-9 place-items-center rounded-xl bg-moss/10 text-moss">
+              <Chip className="grid h-9 w-9 place-items-center rounded-xl bg-moss/10 text-moss">
                 <Users size={18} />
-              </GlassChip>
+              </Chip>
               <p className="mt-4 text-2xl font-semibold">
                 {data.results.length}
               </p>
               <p className="mt-1 text-xs text-ink/65">{t("candidates")}</p>
             </Card>
             <Card className="p-4 sm:p-5">
-              <GlassChip className="grid h-9 w-9 place-items-center rounded-xl bg-gold/20 text-ink">
+              <Chip className="grid h-9 w-9 place-items-center rounded-xl bg-gold/20 text-ink">
                 <Vote size={18} />
-              </GlassChip>
+              </Chip>
               <p className="mt-4 text-2xl font-semibold">
                 {number(totalSelections)}
               </p>
               <p className="mt-1 text-xs text-ink/65">{t("validSelections")}</p>
             </Card>
             <Card className="col-span-2 p-4 sm:col-span-1 sm:p-5">
-              <GlassChip className="grid h-9 w-9 place-items-center rounded-xl bg-moss/10 text-moss">
+              <Chip className="grid h-9 w-9 place-items-center rounded-xl bg-moss/10 text-moss">
                 <Activity size={18} />
-              </GlassChip>
+              </Chip>
               <p className="mt-4 flex items-center gap-2 text-lg font-semibold">
                 {t("realtime")} <ArrowUpRight size={16} />
               </p>
@@ -277,8 +280,7 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
             </Card>
           </div>
           <Card
-            glassVariant="liquid-refract"
-            className="dashboard-chart-glass mt-5 overflow-hidden p-4 sm:p-6"
+            className="mt-5 overflow-hidden p-4 sm:p-6"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -290,9 +292,9 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <GlassChip className="rounded-full bg-moss/10 px-3 py-1.5 text-xs font-semibold text-moss">
+                <Chip className="rounded-full bg-moss/10 px-3 py-1.5 text-xs font-semibold text-moss">
                   {t("candidateCount", { count: number(data.results.length) })}
-                </GlassChip>
+                </Chip>
                 <DashboardChartOrientationSwitch
                   orientation={chartOrientation}
                   onChange={setChartOrientation}
@@ -329,11 +331,7 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
             <h2 className="mb-3 font-semibold">{t("currentRanking")}</h2>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {data.results.map((row, index) => (
-                <Card
-                  key={row.id}
-                  glassVariant="subtle"
-                  className="flex items-center gap-3 p-3"
-                >
+                <Surface key={row.id} className="flex items-center gap-3 p-3">
                   <span className="w-7 shrink-0 text-center text-sm font-bold text-ink/65">
                     {number(index + 1)}
                   </span>
@@ -348,10 +346,10 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
                   <span className="min-w-0 flex-1 break-words text-sm font-semibold">
                     {candidateName(row, locale)}
                   </span>
-                  <GlassChip className="shrink-0 rounded-lg px-3 py-2 text-sm font-bold">
+                  <Chip className="shrink-0 rounded-lg px-3 py-2 text-sm font-bold">
                     {number(row.total)}
-                  </GlassChip>
-                </Card>
+                  </Chip>
+                </Surface>
               ))}
             </div>
           </section>
@@ -368,11 +366,11 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
         }}
         onClose={() => setResetOpen(false)}
       >
-        <Card glassVariant="frosted" className="glass-overlay-panel p-6 sm:p-7">
+        <Card className="p-6 sm:p-7">
           <div className="flex items-start gap-4">
-            <GlassChip className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--app-danger-bg)] text-[var(--app-danger)]">
+            <Chip className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--app-danger-bg)] text-[var(--app-danger)]">
               <AlertTriangle size={21} />
-            </GlassChip>
+            </Chip>
             <div>
               <h2 id="reset-election-title" className="text-lg font-semibold">
                 {t("confirmRerun")}
@@ -396,7 +394,7 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
           <div className="mt-6 flex flex-col justify-end gap-2 sm:flex-row">
             <Button
               type="button"
-              variant="secondary"
+              variant="soft"
               disabled={resetBusy}
               autoFocus
               onClick={() => setResetOpen(false)}

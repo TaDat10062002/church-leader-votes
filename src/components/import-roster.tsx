@@ -17,10 +17,11 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { GlassChip } from "@/components/ui/glass-chip";
-import { GlassHeader } from "@/components/ui/glass-header";
-import { glassClassName } from "@/lib/glass-variants";
+import { Card, Surface, surfaceClassName } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import { Chip } from "@/components/ui/chip";
+import { AppHeader } from "@/components/ui/app-header";
+import { cn } from "@/lib/utils";
 import {
   Sheet,
   SheetContent,
@@ -157,24 +158,22 @@ export default function ImportRoster() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <GlassHeader className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <a
-          href="/admin"
-          aria-label={t("adminBack")}
-          className="inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium text-ink/60 hover:text-ink sm:size-auto sm:justify-start sm:rounded-none"
-        >
-          <ArrowLeft size={17} />
-          <span className="hidden sm:inline">{t("adminTitle")}</span>
-        </a>
-        <GlassChip
+      <AppHeader className="mb-8" rowClassName="flex-wrap">
+        <Button asChild variant="ghost" size="md" className="w-10 !px-0 sm:w-auto sm:!px-4">
+          <a href="/admin" aria-label={t("adminBack")}>
+            <ArrowLeft size={17} />
+            <span className="hidden sm:inline">{t("adminTitle")}</span>
+          </a>
+        </Button>
+        <Chip
           role="img"
           aria-label={t("importStep")}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-moss/10 text-xs font-bold text-moss sm:flex sm:size-auto sm:justify-center sm:px-3 sm:py-1.5 sm:text-center"
         >
           <Users size={16} aria-hidden="true" className="sm:hidden" />
           <span className="hidden sm:inline">{t("importStep")}</span>
-        </GlassChip>
-      </GlassHeader>
+        </Chip>
+      </AppHeader>
       <div className="max-w-3xl">
         <p className="text-sm font-bold uppercase tracking-[.2em] text-moss">
           {t("prepareElection")}
@@ -187,9 +186,9 @@ export default function ImportRoster() {
       <Card className="mt-8 p-5 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-4">
-            <GlassChip className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold/15 text-ink">
+            <Chip className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold/15 text-ink">
               <FileSpreadsheet size={22} />
-            </GlassChip>
+            </Chip>
             <div>
               <h2 className="font-semibold">{t("importExcel")}</h2>
               <p className="mt-1 text-sm text-ink/65">
@@ -205,17 +204,12 @@ export default function ImportRoster() {
             onChange={(e) => importFile(e.target.files?.[0])}
           />
           <div className="flex flex-col gap-2 sm:flex-row">
-            <a
-              href="/api/admin/template"
-              download
-              className={glassClassName(
-                "clear",
-                "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-ink transition hover:border-moss/40 hover:bg-moss/5",
-              )}
-            >
-              <FileDown size={17} />
-              {t("downloadTemplate")}
-            </a>
+            <Button asChild variant="secondary">
+              <a href="/api/admin/template" download>
+                <FileDown size={17} />
+                {t("downloadTemplate")}
+              </a>
+            </Button>
             <Button
               variant="secondary"
               onClick={() => inputRef.current?.click()}
@@ -227,9 +221,7 @@ export default function ImportRoster() {
           </div>
         </div>
         <div
-          className={glassClassName(
-            "subtle",
-            "mt-5 rounded-xl border-dashed border-moss/25 px-4 py-5 text-center text-sm text-ink/65 sm:py-7",
+          className={cn(surfaceClassName, "mt-5 rounded-xl border-dashed border-moss/25 px-4 py-5 text-center text-sm text-ink/65 sm:py-7",
           )}
         >
           {t("embeddedImageNote")}
@@ -237,9 +229,7 @@ export default function ImportRoster() {
       </Card>
       {(message || error) && (
         <div
-          className={glassClassName(
-            "frosted",
-            `mt-5 rounded-xl px-4 py-3 text-sm ${error ? "text-[var(--app-danger)]" : "bg-moss/10 text-moss"}`,
+          className={cn(surfaceClassName, `mt-5 rounded-xl px-4 py-3 text-sm ${error ? "text-[var(--app-danger)]" : "bg-moss/10 text-moss"}`,
           )}
           role={error ? "alert" : "status"}
         >
@@ -265,9 +255,9 @@ export default function ImportRoster() {
                 >
                   <RotateCcw size={16} />
                   {t("deletedCandidates")}{" "}
-                  <GlassChip className="rounded-full bg-moss/10 px-2 py-0.5 text-xs text-moss">
+                  <Chip className="rounded-full bg-moss/10 px-2 py-0.5 text-xs text-moss">
                     {deleted.length}
-                  </GlassChip>
+                  </Chip>
                 </Button>
               </SheetTrigger>
               <SheetContent
@@ -282,9 +272,7 @@ export default function ImportRoster() {
                 </SheetHeader>
                 {deleted.length === 0 ? (
                   <div
-                    className={glassClassName(
-                      "subtle",
-                      "grid min-h-48 place-items-center rounded-xl border-dashed border-moss/25 px-5 text-center text-sm text-ink/65",
+                    className={cn(surfaceClassName, "grid min-h-48 place-items-center rounded-xl border-dashed border-moss/25 px-5 text-center text-sm text-ink/65",
                     )}
                   >
                     {t("noDeletedCandidates")}
@@ -300,9 +288,7 @@ export default function ImportRoster() {
                       <motion.li
                         key={draft.id}
                         variants={listItemVariants}
-                        className={glassClassName(
-                          "subtle",
-                          "flex items-center gap-3 rounded-xl p-3",
+                        className={cn(surfaceClassName, "flex items-center gap-3 rounded-xl p-3",
                         )}
                       >
                         <Image
@@ -319,8 +305,9 @@ export default function ImportRoster() {
                           {candidateName(draft.candidate, locale)}
                         </span>
                         <Button
-                          variant="secondary"
-                          className="shrink-0 px-3 modal-action-submit"
+                          variant="soft"
+                          size="md"
+                          className="shrink-0"
                           aria-label={t("restoreCandidate", {
                             name: candidateName(draft.candidate, locale),
                           })}
@@ -335,16 +322,15 @@ export default function ImportRoster() {
                 )}
               </SheetContent>
             </Sheet>
-            <GlassChip className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-ink/65">
+            <Chip className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-ink/65">
               <Users size={16} />
               {t("candidateCount", { count: number(waiting.length) })}
-            </GlassChip>
+            </Chip>
           </div>
         </div>
         {waiting.length === 0 ? (
           <Card
-            glassVariant="frosted"
-            className="grid min-h-52 place-items-center border-dashed p-7 text-center shadow-none"
+            className="grid min-h-52 place-items-center p-7 text-center"
           >
             <div>
               <ImagePlus className="mx-auto text-moss/50" size={32} />
@@ -371,20 +357,17 @@ export default function ImportRoster() {
                 variants={listItemVariants}
                 onAnimationStart={() => followListLoading(draft.id)}
               >
-                <Card
-                  glassVariant="subtle"
-                  className="group relative p-3 text-center transition-shadow duration-200 hover:shadow-soft sm:p-4"
-                >
-                  <Button
-                    variant="ghost"
+                <Surface className="group relative p-3 text-center transition-shadow duration-200 hover:shadow-soft sm:p-4">
+                  <IconButton
+                    size="md"
                     aria-label={t("removeCandidateNamed", {
                       name: candidateName(draft.candidate, locale),
                     })}
                     onClick={() => remove(draft.id)}
-                    className="absolute right-2 top-2 grid size-11 min-h-0 place-items-center rounded-full p-0 text-ink/65 transition hover:text-[var(--app-danger)]"
+                    className="absolute right-2 top-2 text-ink/65 hover:text-[var(--app-danger)]"
                   >
                     <Trash2 size={16} />
-                  </Button>
+                  </IconButton>
                   <Image
                     src={draft.candidate.image}
                     width={96}
@@ -402,14 +385,13 @@ export default function ImportRoster() {
                     <Check size={13} />
                     {t("provisional")}
                   </span>
-                </Card>
+                </Surface>
               </motion.div>
             ))}
           </motion.div>
         )}
       </section>
       <Card
-        glassVariant="liquid-refract"
         className="sticky bottom-3 z-10 mt-8 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5"
       >
         <p className="px-2 text-sm text-ink/60">
@@ -438,20 +420,20 @@ export default function ImportRoster() {
             <DialogPrimitive.Overlay className="modal-backdrop fixed inset-0 z-50" />
             <DialogPrimitive.Content
               asChild
-              className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl p-6 text-ink shadow-xl outline-none"
+              className="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl p-6 text-ink shadow-xl outline-none"
             >
-              <Card glassVariant="frosted" className="glass-overlay-panel">
+              <Card>
                 <DialogPrimitive.Title className="text-xl font-semibold">
                   {t("confirmStartElection")}
                 </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="mt-3 text-sm leading-6 text-ink/65">
+                <DialogPrimitive.Description className="mt-3 min-h-0 overflow-y-auto text-sm leading-6 text-ink/65">
                   {t("startElectionDescription", {
                     count: number(waiting.length),
                   })}
                 </DialogPrimitive.Description>
                 <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
                   <DialogPrimitive.Close asChild>
-                    <Button variant="secondary">{t("cancel")}</Button>
+                    <Button variant="soft">{t("cancel")}</Button>
                   </DialogPrimitive.Close>
                   <DialogPrimitive.Close asChild>
                     <Button onClick={startElection}>{t("confirmStart")}</Button>

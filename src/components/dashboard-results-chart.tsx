@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ChartBar, ChartColumn } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { BarChart } from "echarts/charts";
 import {
   AriaComponent,
@@ -13,7 +12,6 @@ import { graphic, init, use as registerEChartsModules, type EChartsType } from "
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsOption } from "echarts";
 import type { ResultRow } from "@/lib/types";
-import { glassClassName } from "@/lib/glass-variants";
 import { useLocale } from "@/components/locale/locale-provider";
 import { candidateName } from "@/lib/candidate-name";
 import { formatNumber, translate, type Locale } from "@/lib/i18n";
@@ -37,57 +35,18 @@ export function DashboardChartOrientationSwitch({
   onChange,
 }: DashboardChartOrientationSwitchProps) {
   const { t } = useLocale();
-  const reduceMotion = useReducedMotion();
   const isVertical = orientation === "vertical";
-  const Icon = isVertical ? ChartColumn : ChartBar;
 
+  // On = vertical bars. The label names the switch; the description says which way the chart runs now.
   return (
-    <motion.button
-      type="button"
-      role="switch"
-      aria-label={t("chartOrientation")}
-      aria-checked={isVertical}
-      title={t("chartSwitchTitle", { orientation: t(isVertical ? "chartVertical" : "chartHorizontal") })}
-      className={glassClassName("clear", "icon-switch-control")}
-      data-glass-variant="clear"
-      initial={false}
-      onClick={() => onChange(isVertical ? "horizontal" : "vertical")}
-    >
-      <span aria-hidden="true" className="icon-switch-mode-icon icon-switch-mode-icon--left">
-        <ChartBar size={14} />
-      </span>
-      <span aria-hidden="true" className="icon-switch-mode-icon icon-switch-mode-icon--right">
-        <ChartColumn size={14} />
-      </span>
-      <motion.span
-        aria-hidden="true"
-        className="icon-switch-thumb"
-        initial={false}
-        animate={{ x: isVertical ? 16 : 0 }}
-        whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-        transition={
-          reduceMotion
-            ? { duration: 0 }
-            : {
-                x: { type: "spring", stiffness: 500, damping: 32, mass: 0.5 },
-                scale: { type: "spring", stiffness: 620, damping: 24, mass: 0.45 },
-              }
-        }
-      >
-        <AnimatePresence initial={false} mode="wait">
-          <motion.span
-            key={isVertical ? "vertical" : "horizontal"}
-            className="grid place-items-center"
-            initial={reduceMotion ? false : { opacity: 0, rotate: -45, scale: 0.7 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0, rotate: 45, scale: 0.7 }}
-            transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
-          >
-            <Icon size={14} />
-          </motion.span>
-        </AnimatePresence>
-      </motion.span>
-    </motion.button>
+    <Switch
+      checked={isVertical}
+      onChange={(vertical) => onChange(vertical ? "vertical" : "horizontal")}
+      label={t("chartOrientation")}
+      description={t(isVertical ? "chartVertical" : "chartHorizontal")}
+      labelSide="left"
+      color="#1d4ed8"
+    />
   );
 }
 
@@ -141,15 +100,10 @@ function chartOption(
   const chartBorder = cssVariable(element, "--app-chart-border", "rgba(255,255,255,.72)");
   const chartShadow = cssVariable(element, "--app-chart-shadow", "rgba(0,0,0,.16)");
   const line = cssVariable(element, "--app-line", "rgba(0,0,0,.2)");
-  const glassPanel = cssVariable(
+  const panelColor = cssVariable(element, "--card", "#ffffff");
+  const borderColor = cssVariable(
     element,
-    "--glass-panel",
-    "rgba(255,255,255,.2)",
-  );
-  const glassFallback = cssVariable(element, "--glass-fallback", "#ffffff");
-  const glassBorder = cssVariable(
-    element,
-    "--glass-border",
+    "--border",
     "rgba(255,255,255,.62)",
   );
   const shadow = cssVariable(
@@ -270,9 +224,9 @@ function chartOption(
           },
     tooltip: {
       trigger: "item",
-      className: glassClassName("frosted", "glasscn-chart-tooltip"),
-      backgroundColor: glassFallback,
-      borderColor: glassBorder,
+      className: "chart-tooltip border border-border bg-white",
+      backgroundColor: panelColor,
+      borderColor,
       borderWidth: 1,
       borderRadius: 16,
       padding: 12,
@@ -284,7 +238,7 @@ function chartOption(
         if (!row) return "";
         return `<strong>${escapeHtml(candidateName(row, locale))}</strong><br/><span>${escapeHtml(formatNumber(locale, row.total))} ${escapeHtml(translate(locale, "chartSelections"))}</span>`;
       },
-      axisPointer: { type: "shadow", shadowStyle: { color: glassPanel } },
+      axisPointer: { type: "shadow", shadowStyle: { color: panelColor } },
     },
     series: [
       {

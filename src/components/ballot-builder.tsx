@@ -4,11 +4,10 @@ import { memo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check, LoaderCircle, RotateCcw, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { GlassSurface } from "@/components/ui/glass-surface";
-import { GlassChip } from "@/components/ui/glass-chip";
-import { GlassIconButton } from "@/components/ui/glass-icon-button";
-import { glassClassName } from "@/lib/glass-variants";
+import { Card, Surface, surfaceClassName } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { IconButton } from "@/components/ui/icon-button";
+import { cn } from "@/lib/utils";
 import type { Candidate } from "@/lib/types";
 import { candidateName } from "@/lib/candidate-name";
 import { canOptimizeCandidateImage } from "@/lib/candidate-image";
@@ -42,10 +41,7 @@ const CandidateOption = memo(function CandidateOption({
       data-candidate-id={candidate.id}
       aria-pressed={selected}
       aria-label={`${name}${selected ? t("candidateSelectedAt", { slot: number(slotIndex + 1) }) : t("tapToSelect")}`}
-      className={glassClassName(
-        "subtle",
-        `group flex min-h-[7rem] min-w-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 ${selected ? "border-moss bg-blue-50" : "hover:border-moss/40 hover:bg-slate-50"}`,
-      )}
+      className={cn(surfaceClassName, "group flex min-h-[7rem] min-w-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-2xl px-2 py-3 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2", selected ? "border-moss bg-blue-50/90 ring-1 ring-moss/40" : "hover:border-moss/40 hover:bg-white/90")}
     >
       <span className="relative block h-12 w-12 shrink-0 sm:h-14 sm:w-14">
         <Image
@@ -54,7 +50,7 @@ const CandidateOption = memo(function CandidateOption({
           alt=""
           fill
           sizes="(min-width: 640px) 56px, 48px"
-          className={`h-full w-full rounded-full border-2 object-cover ${selected ? "border-moss" : "border-[var(--glass-border)]"}`}
+          className={`h-full w-full rounded-full border-2 object-cover ${selected ? "border-moss" : "border-border"}`}
         />
         <span
           className={`absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold shadow-sm ${selected ? "bg-moss text-[color:var(--app-on-moss)]" : "bg-ink/75 text-[color:var(--app-page-color)] opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"}`}
@@ -86,11 +82,10 @@ function BallotSlot({
   const { locale, t, number } = useLocale();
   const name = candidate ? candidateName(candidate, locale) : "";
   return (
-    <GlassSurface
-      glassVariant="subtle"
+    <Surface
       role="group"
       aria-label={`${t("ballotSlot", { index: number(index + 1) })}${candidate ? `, ${name}` : t("slotEmpty")}`}
-      className={`relative flex min-h-[5.25rem] min-w-0 flex-col justify-between rounded-xl border p-1.5 text-left transition sm:min-h-[5.5rem] sm:p-2 ${candidate ? "border-moss/35 bg-moss/10" : "border-ink/15 border-dashed bg-white/15"}`}
+      className={`relative flex min-h-[5.25rem] min-w-0 flex-col justify-between rounded-2xl p-1.5 text-left transition sm:min-h-[5.5rem] sm:p-2 ${candidate ? "border-moss/35 bg-moss/10" : "border-dashed border-ink/15 bg-white/40"}`}
     >
       <div className="flex items-center justify-between gap-1">
         <span
@@ -99,19 +94,20 @@ function BallotSlot({
           {number(index + 1)}
         </span>
         {candidate ? (
-          <GlassIconButton
-            type="button"
+          <IconButton
+            size="md"
+            material="tinted"
             onClick={onRemove}
             aria-label={t("removeCandidate", {
               name,
               index: number(index + 1),
             })}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-ink/75 hover:text-[var(--app-danger)] focus-visible:ring-2 focus-visible:ring-moss"
+            className="bg-white text-ink/75 hover:text-[var(--app-danger)]"
           >
             <X size={15} aria-hidden="true" />
-          </GlassIconButton>
+          </IconButton>
         ) : (
-          <span className="size-11" aria-hidden="true" />
+          <span className="size-10" aria-hidden="true" />
         )}
       </div>
       {candidate ? (
@@ -133,7 +129,7 @@ function BallotSlot({
           {t("emptySlot")}
         </span>
       )}
-    </GlassSurface>
+    </Surface>
   );
 }
 
@@ -257,12 +253,12 @@ export default function BallotBuilder({
               {t("tapToRemove")}
             </p>
           </div>
-          <GlassChip
+          <Chip
             aria-live="polite"
             className="rounded-full px-2.5 py-1 text-xs font-bold text-ink sm:px-3 sm:py-1.5 sm:text-sm"
           >
             {selectedIds.length} / 9
-          </GlassChip>
+          </Chip>
         </div>
         <div className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:gap-4">
           {ballotSlots}
@@ -274,9 +270,9 @@ export default function BallotBuilder({
           <DialogPrimitive.Overlay className="modal-backdrop fixed inset-0 z-40 sm:hidden" />
           <DialogPrimitive.Content
             asChild
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-3xl p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-ink shadow-xl outline-none sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl rounded-b-none p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-ink shadow-xl outline-none sm:hidden"
           >
-            <Card glassVariant="frosted" className="glass-overlay-panel">
+            <Card>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <DialogPrimitive.Title className="text-base font-semibold">
@@ -287,9 +283,9 @@ export default function BallotBuilder({
                   </DialogPrimitive.Description>
                 </div>
                 <DialogPrimitive.Close asChild>
-                  <GlassIconButton aria-label={t("closeBallot")}>
+                  <IconButton material="tinted" className="bg-white" aria-label={t("closeBallot")}>
                     <X size={18} aria-hidden="true" />
-                  </GlassIconButton>
+                  </IconButton>
                 </DialogPrimitive.Close>
               </div>
               <p
@@ -298,11 +294,14 @@ export default function BallotBuilder({
               >
                 {t("selectedCount", { count: number(selectedIds.length) })}
               </p>
-              <div className="grid grid-cols-3 gap-2">{ballotSlots}</div>
+              {/* The glass pane never scrolls (its glass would be clipped); the slots scroll inside it. */}
+              <div className="-mx-1 min-h-0 overflow-y-auto px-1 py-1">
+                <div className="grid grid-cols-3 gap-2">{ballotSlots}</div>
+              </div>
               <div className="mt-4 flex gap-2">
                 <Button
-                  variant="secondary"
-                  className="min-h-11 flex-1"
+                  variant="soft"
+                  className="flex-1"
                   onClick={() => {
                     setSlots(Array(9).fill(null));
                     setError("");
@@ -313,14 +312,13 @@ export default function BallotBuilder({
                   {t("clearAll")}
                 </Button>
                 <DialogPrimitive.Close asChild>
-                  <Button className="min-h-11 flex-1">{t("done")}</Button>
+                  <Button className="flex-1">{t("done")}</Button>
                 </DialogPrimitive.Close>
               </div>
             </Card>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
         <Card
-          glassVariant="liquid-refract"
           className="ballot-actions fixed inset-x-2 bottom-2 z-20 p-2.5 pb-[calc(env(safe-area-inset-bottom)+.625rem)] sm:relative sm:inset-auto sm:mx-auto sm:mt-6 sm:max-w-2xl sm:p-4"
         >
           {error && (
@@ -339,7 +337,7 @@ export default function BallotBuilder({
               </p>
             </div>
             <DialogPrimitive.Trigger asChild>
-              <Button variant="secondary" className="min-h-11 shrink-0">
+              <Button variant="secondary" size="md" className="shrink-0">
                 {t("viewEditBallot")}
               </Button>
             </DialogPrimitive.Trigger>
@@ -348,7 +346,7 @@ export default function BallotBuilder({
             <Button
               variant="secondary"
               aria-label={t("clearSelection")}
-              className="hidden min-h-11 shrink-0 sm:inline-flex"
+              className="shrink-0 max-sm:hidden"
               onClick={() => {
                 setSlots(Array(9).fill(null));
                 setError("");
@@ -364,7 +362,7 @@ export default function BallotBuilder({
             >
               <DialogPrimitive.Trigger asChild>
                 <Button
-                  className="min-h-11 w-full sm:w-auto sm:px-10"
+                  className="w-full sm:w-auto sm:px-10"
                   onClick={requestSubmit}
                   disabled={sending || selectedIds.length === 0}
                   aria-busy={sending}
@@ -383,7 +381,7 @@ export default function BallotBuilder({
                   asChild
                   className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 text-ink shadow-xl outline-none"
                 >
-                  <Card glassVariant="frosted" className="glass-overlay-panel">
+                  <Card>
                     <DialogPrimitive.Title className="text-lg font-semibold">
                       {t("confirmSend")}
                     </DialogPrimitive.Title>
@@ -397,7 +395,7 @@ export default function BallotBuilder({
                     </p>
                     <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
                       <DialogPrimitive.Close asChild>
-                        <Button variant="secondary" disabled={sending}>
+                        <Button variant="soft" disabled={sending}>
                           {t("editAgain")}
                         </Button>
                       </DialogPrimitive.Close>

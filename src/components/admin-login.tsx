@@ -6,7 +6,7 @@ import { ArrowRight, Church, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormInput } from "@/components/ui/form-input";
-import { GlassChip } from "@/components/ui/glass-chip";
+import { Chip } from "@/components/ui/chip";
 import { ThemeControl } from "@/components/theme/theme-control";
 import { useLocale } from "@/components/locale/locale-provider";
 import { apiErrorMessage } from "@/lib/i18n";
@@ -36,10 +36,10 @@ export default function AdminLoginPage() {
   return (
     <main className="relative grid min-h-dvh place-items-center px-4 py-10">
       <ThemeControl className="theme-control--floating" />
-      <Card className="w-full max-w-md p-7 sm:p-9">
-        <GlassChip className="mx-auto mb-6 grid h-14 w-14 place-items-center rounded-full text-moss">
+      <Card className="w-full min-w-0 max-w-md p-7 sm:p-9">
+        <Chip className="mx-auto mb-6 grid h-14 w-14 place-items-center rounded-full text-moss">
           <Church size={25} aria-hidden="true" />
-        </GlassChip>
+        </Chip>
         <p className="text-center text-xs font-bold uppercase tracking-[.22em] text-moss">
           {t("adminTitle")}
         </p>
@@ -56,9 +56,9 @@ export default function AdminLoginPage() {
             inputMode="numeric"
             type="password"
             value={pin}
-            onChange={(e) => setPin(e.target.value)}
+            onValueChange={(value) => setPin(value)}
             disabled={busy}
-            inputClassName="py-1 text-center tracking-[.4em]"
+            inputClassName="text-center tracking-[.4em]"
             placeholder="••••"
             aria-label={t("pinLabel")}
             required

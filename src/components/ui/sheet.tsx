@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { forwardRef, type ComponentPropsWithoutRef, type ElementRef, type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { useLocale } from "@/components/locale/locale-provider";
 
 export const Sheet = DialogPrimitive.Root;
@@ -44,17 +44,18 @@ export const SheetContent = forwardRef<
         asChild
         ref={ref}
         className={cn(
-          "glass-dialog fixed z-50 flex flex-col gap-4 overflow-y-auto border p-6 text-ink shadow-xl outline-none transition-transform duration-300 ease-in-out data-[state=open]:translate-x-0 data-[state=open]:translate-y-0",
+          "fixed z-50 flex flex-col gap-4 border p-6 text-ink shadow-xl outline-none transition-transform duration-300 ease-in-out data-[state=open]:translate-x-0 data-[state=open]:translate-y-0",
           sideClasses[side],
           className,
         )}
         {...props}
       >
-        <Card glassVariant="frosted" className="glass-overlay-panel rounded-none">
-        {children}
-        <DialogPrimitive.Close asChild><Button variant="ghost" className="absolute right-4 top-4 size-11 rounded-full p-0" aria-label={t("close")}>
+        <Card className="rounded-none">
+        {/* The glass pane never scrolls (its glass would be clipped); its content scrolls inside it. */}
+        <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2">{children}</div>
+        <DialogPrimitive.Close asChild><IconButton size="md" material="tinted" className="absolute right-4 top-4 bg-white" aria-label={t("close")}>
           <X size={18} />
-        </Button></DialogPrimitive.Close>
+        </IconButton></DialogPrimitive.Close>
         </Card>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

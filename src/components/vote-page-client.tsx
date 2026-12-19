@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Church, LoaderCircle, Vote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { GlassHeader } from "@/components/ui/glass-header";
-import { GlassChip } from "@/components/ui/glass-chip";
+import { AppHeader } from "@/components/ui/app-header";
+import { Chip } from "@/components/ui/chip";
 import BallotBuilder from "@/components/ballot-builder";
 import SubmitNoticePopup, { type SubmitNotice } from "@/components/submit-notice-popup";
 import ElectionClosedNotice from "@/components/election-closed-notice";
@@ -120,15 +120,15 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
 
   return (
     <main className="mx-auto min-h-dvh max-w-7xl px-3 pb-32 pt-3 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
-      <GlassHeader className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+      <AppHeader rowClassName="flex-wrap">
         <a
           href="/vote"
           aria-label={`${t("church")}, ${t("voteTitle")}`}
           className="flex min-w-0 shrink items-center gap-2"
         >
-          <GlassChip className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-moss">
+          <Chip className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-moss">
             <Church size={19} aria-hidden="true" />
-          </GlassChip>
+          </Chip>
           <span className="block">
             <span className="block text-sm font-semibold text-ink">
               {t("church")}
@@ -138,11 +138,11 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
             </span>
           </span>
         </a>
-      </GlassHeader>
+      </AppHeader>
       <section className="mx-auto mt-8 max-w-4xl text-center sm:mt-12">
-        <GlassChip className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-ink sm:text-xs">
+        <Chip className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-ink sm:text-xs">
           <Vote size={14} aria-hidden="true" /> {t("ballotBadge")}
-        </GlassChip>
+        </Chip>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink sm:mt-4 sm:text-4xl">
           {t("voteHeading")}
         </h1>
@@ -152,7 +152,6 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
       </section>
       {loading ? (
         <Card
-          glassVariant="subtle"
           role="status"
           className="mx-auto mt-8 grid min-h-48 max-w-xl place-items-center p-6 text-moss"
         >
@@ -170,9 +169,9 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
         <ElectionClosedNotice />
       ) : electionViewStatus === "unavailable" ? (
         <Card className="mx-auto mt-8 max-w-xl p-8 text-center">
-          <GlassChip className="mx-auto grid h-12 w-12 place-items-center rounded-full text-moss">
+          <Chip className="mx-auto grid h-12 w-12 place-items-center rounded-full text-moss">
             <Vote aria-hidden="true" />
-          </GlassChip>
+          </Chip>
           <h2 className="mt-4 text-xl font-semibold">
             {t("electionUnavailable")}
           </h2>

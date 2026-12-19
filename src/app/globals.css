@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/forms";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -26,7 +25,6 @@
   --app-leaf: #2563eb; --app-cream: #fff; --app-gold: #1d4ed8; --app-page-color: #fff;
   --app-chart-start: #2563eb; --app-chart-mid: #60a5fa; --app-chart-end: #bfdbfe;
   --app-chart-border: #fff; --app-chart-shadow: rgba(15, 23, 42, .08);
-  --glass-panel: #fff; --glass-fallback: #fff; --glass-border: #dbe2ea; --glass-specular: #fff;
   --app-line: #dbe2ea; --app-control-border: #cbd5e1; --app-focus: #2563eb;
   --app-danger: #b42318; --app-danger-bg: #fef3f2;
   --modal-submit: #1d4ed8; --modal-cancel: #526176; --modal-delete: #b42318;
@@ -38,29 +36,27 @@
   --border: #dbe2ea; --input: #cbd5e1; --ring: var(--app-focus);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; min-height: 100dvh; background: #fff; color: var(--app-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+/* Glass canvases reach past their element (room for the swell and the droplet); at the screen edge that must not scroll the page sideways. */
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { margin: 0; min-height: 100dvh; background: #f3f6ff; color: var(--app-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { letter-spacing: -.02em; }
 button, input, select, textarea { font: inherit; }
 button:not(:disabled), a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--app-focus); outline-offset: 3px; }
 ::selection { background: #dbeafe; }
 :is(.text-ink\/45, .text-ink\/50, .text-ink\/55, .text-ink\/60, .text-ink\/65) { color: var(--app-muted); }
-.glasscn-header > div { box-shadow: 0 2px 12px rgba(15, 23, 42, .05); }
-.glasscn-button-primary { color: #fff; border-color: #1d4ed8; background: #1d4ed8; }
-.glasscn-button-primary:hover { background: #1e40af; }
-.glasscn-button-secondary { color: var(--app-ink); border-color: var(--app-control-border); background: #fff; }
-.glasscn-button-secondary:hover, .glasscn-button-ghost:hover { background: #f1f5f9; }
-.glasscn-button-ghost { color: var(--app-muted); border-color: transparent; background: transparent; }
-.glasscn-button-danger { color: var(--app-danger); border-color: #fecdca; background: var(--app-danger-bg); }
-.glass-overlay-panel { background: #fff; border-color: var(--border); }
-.dashboard-chart-glass { background: #f8fafc; }
+/* Colour behind the page for the liquid glass to bend (the glass paints its backdrop from the DOM). */
+.app-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(55% 45% at 8% 0%, #c7d2fe 0%, rgba(199, 210, 254, 0) 70%),
+  radial-gradient(45% 40% at 100% 12%, #bae6fd 0%, rgba(186, 230, 253, 0) 70%),
+  radial-gradient(50% 45% at 85% 100%, #ddd6fe 0%, rgba(221, 214, 254, 0) 70%),
+  radial-gradient(40% 35% at 0% 85%, #bfdbfe 0%, rgba(191, 219, 254, 0) 70%),
+  linear-gradient(180deg, #f8faff 0%, #eef2ff 100%); }
+/* Glass text fields: the field shows keyboard focus, not the bare input inside it. */
+.form-input input:focus-visible { outline: none; }
+.form-input:has(input:focus-visible) { outline: 2px solid var(--app-focus); outline-offset: 3px; }
 .modal-backdrop, .native-modal::backdrop { background: rgba(15, 23, 42, .5); }
 [role="alert"] { border: 1px solid #fecdca; background: var(--app-danger-bg); color: var(--app-danger); }
-.locale-switch { display: inline-flex; flex-shrink: 0; align-items: center; gap: 2px; border: 1px solid var(--border); border-radius: .625rem; padding: 3px; background: #f8fafc; }
-.locale-switch-option { min-width: 42px; min-height: 36px; border: 0; border-radius: .375rem; padding: 0 8px; background: transparent; color: var(--app-muted); font-size: .75rem; font-weight: 700; cursor: pointer; }
-.locale-switch-option:hover { color: var(--app-ink); }
-.locale-switch-option[aria-pressed="true"] { background: #fff; color: var(--app-moss); box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
 .theme-control--floating { position: absolute; z-index: 5; right: 1rem; top: 1rem; }
 @media (width < 40rem) { .ballot-actions { bottom: max(.75rem, env(safe-area-inset-bottom)); } }
 @keyframes sheet-enter-right { from { transform: translateX(100%); } to { transform: translateX(0); } }

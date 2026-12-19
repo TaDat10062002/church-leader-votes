@@ -22,6 +22,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body>
+        <div aria-hidden="true" className="app-backdrop" />
         <LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
       </body>
     </html>

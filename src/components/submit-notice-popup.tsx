@@ -60,8 +60,7 @@ export default function SubmitNoticePopup({
                     transition={{ type: "spring", stiffness: 360, damping: 24 }}
                   >
                     <Card
-                      glassVariant="frosted"
-                      className="glass-overlay-panel p-6 shadow-xl"
+                      className="p-6"
                     >
                       <div className="relative mx-auto h-20 w-20">
                         {!still && (
@@ -101,7 +100,7 @@ export default function SubmitNoticePopup({
                       </m.div>
                       <m.div {...rise(0.26)}>
                         <DialogPrimitive.Close asChild>
-                          <Button className="mt-6 min-h-11 w-full">{t("close")}</Button>
+                          <Button className="mt-6 w-full">{t("close")}</Button>
                         </DialogPrimitive.Close>
                       </m.div>
                     </Card>

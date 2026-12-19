@@ -190,6 +190,7 @@ const vi = {
   apiErrorResultsLoad: "Không tải được kết quả.",
   appDescription: "Ứng dụng bầu chọn Ban Điều Hành nhà thờ",
   close: "Đóng",
+  clear: "Xóa",
   inputPlaceholder: "Nhập thông tin",
   chartOrientation: "Hướng biểu đồ",
   chartVertical: "dọc",
@@ -198,7 +199,6 @@ const vi = {
   chartHorizontalType: "thanh",
   chartAria: "Biểu đồ {type} lượt chọn theo ứng viên, xếp từ cao xuống thấp",
   chartSelections: "lượt chọn",
-  chartSwitchTitle: "Biểu đồ {orientation}. Bấm để đổi.",
 } as const;
 
 export type MessageKey = keyof typeof vi;
@@ -380,6 +380,7 @@ const zhTW: Record<MessageKey, string> = {
   apiErrorResultsLoad: "無法載入結果。",
   appDescription: "教會行政委員會選舉應用程式",
   close: "關閉",
+  clear: "清除",
   inputPlaceholder: "輸入資訊",
   chartOrientation: "圖表方向",
   chartVertical: "直向",
@@ -388,7 +389,6 @@ const zhTW: Record<MessageKey, string> = {
   chartHorizontalType: "橫條圖",
   chartAria: "候選人得票{type}圖，依票數由高至低排列",
   chartSelections: "票",
-  chartSwitchTitle: "{orientation}圖表。點擊以切換。",
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {
