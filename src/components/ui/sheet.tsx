@@ -51,8 +51,11 @@ export const SheetContent = forwardRef<
         {...props}
       >
         <Card className="rounded-none">
-        {/* The glass pane never scrolls (its glass would be clipped); its content scrolls inside it. */}
-        <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2">{children}</div>
+        {/* The glass pane never scrolls (its glass would be clipped); its content scrolls inside it. The
+            glass of the buttons in it draws past them, so the content clips that instead of scrolling to it. */}
+        <div className="-mx-3 min-h-0 flex-1 overflow-y-auto">
+          <div className="flex flex-col gap-4 overflow-clip px-3 pb-2">{children}</div>
+        </div>
         <DialogPrimitive.Close asChild><IconButton size="md" material="tinted" className="absolute right-4 top-4 bg-white" aria-label={t("close")}>
           <X size={18} />
         </IconButton></DialogPrimitive.Close>

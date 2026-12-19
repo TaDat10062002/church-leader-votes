@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AppHeader } from "@/components/ui/app-header";
 import { Chip } from "@/components/ui/chip";
-import BallotBuilder from "@/components/ballot-builder";
-import SubmitNoticePopup, { type SubmitNotice } from "@/components/submit-notice-popup";
+import BallotBuilder, { type SubmitOutcome } from "@/components/ballot-builder";
+import SubmitNoticePopup, {
+  type SubmitNotice,
+} from "@/components/submit-notice-popup";
 import ElectionClosedNotice from "@/components/election-closed-notice";
 import { subscribeToElectionChanges } from "@/lib/election-realtime";
 import { getElectionViewStatus } from "@/lib/election-view";
@@ -18,23 +20,35 @@ import type { ElectionData } from "@/lib/types";
 import { useLocale } from "@/components/locale/locale-provider";
 import { apiErrorMessage } from "@/lib/i18n";
 import { getActiveElection, submitBallot } from "@/app/actions";
+import { turnToThanks } from "@/lib/turn-to-thanks";
 
-export default function VotePageClient({ initial }: { initial: Awaited<ReturnType<typeof getActiveElection>> }) {
+export default function VotePageClient({
+  initial,
+}: {
+  initial: Awaited<ReturnType<typeof getActiveElection>>;
+}) {
   const router = useRouter();
   const { locale, t } = useLocale();
   const localeRef = useRef(locale);
   const translateRef = useRef(t);
   localeRef.current = locale;
   translateRef.current = t;
-  const [election, setElection] = useState<ElectionData | null>(initial.ok ? initial.data.election : null);
+  const [election, setElection] = useState<ElectionData | null>(
+    initial.ok ? initial.data.election : null,
+  );
   const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState(initial.ok ? "" : apiErrorMessage(locale, initial.code));
+  const [loadError, setLoadError] = useState(
+    initial.ok ? "" : apiErrorMessage(locale, initial.code),
+  );
   // Kept apart from loadError so that background refreshes don't erase them.
   const [ballotError, setBallotError] = useState("");
   const [submitError, setSubmitError] = useState<SubmitNotice | null>(null);
   const [sending, setSending] = useState(false);
   const snapshotRequest = useRef(0);
   const electionViewStatus = getElectionViewStatus(election);
+
+  // Ready ahead, so the page can turn to it the moment a ballot is sent.
+  useEffect(() => router.prefetch("/thanks"), [router]);
 
   const loadElection = useCallback(
     async (showLoading: boolean | { nativeEvent: Event } = true) => {
@@ -72,9 +86,11 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
   }, []);
   useEffect(() => {
     const client = getSupabaseBrowser();
-    const unsubscribe = client ? subscribeToElectionChanges(client, () => {
-      void loadElection(false);
-    }) : undefined;
+    const unsubscribe = client
+      ? subscribeToElectionChanges(client, () => {
+          void loadElection(false);
+        })
+      : undefined;
     // Also recover from missed realtime messages or changes made outside the app.
     const refresh = () => {
       if (document.visibilityState === "visible") void loadElection(false);
@@ -88,8 +104,8 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
     };
   }, [loadElection]);
 
-  async function submitVote(candidateIds: string[]) {
-    if (!election) return false;
+  async function submitVote(candidateIds: string[]): Promise<SubmitOutcome> {
+    if (!election) return "failed";
     setSending(true);
     setBallotError("");
     setSubmitError(null);
@@ -103,16 +119,16 @@ export default function VotePageClient({ initial }: { initial: Awaited<ReturnTyp
         // An earlier vote is not a failed send, so the popup only says that.
         if (response.code !== "ALREADY_VOTED") throw new Error(message);
         setSubmitError({ title: message });
-        return false;
+        return "alreadyVoted";
       }
-      router.replace("/thanks");
-      return true;
+      turnToThanks(() => router.replace("/thanks"));
+      return "sent";
     } catch (e) {
       setSubmitError({
         title: t("submitFailedTitle"),
         detail: e instanceof Error ? e.message : t("cannotSubmitVote"),
       });
-      return false;
+      return "failed";
     } finally {
       setSending(false);
     }

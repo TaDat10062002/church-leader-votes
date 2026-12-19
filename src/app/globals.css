@@ -46,12 +46,14 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 ::selection { background: #dbeafe; }
 :is(.text-ink\/45, .text-ink\/50, .text-ink\/55, .text-ink\/60, .text-ink\/65) { color: var(--app-muted); }
 /* Colour behind the page for the liquid glass to bend (the glass paints its backdrop from the DOM). */
+/* The page's colour, for the glass to bend: soft fields of the brand's blues and violets. */
 .app-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
-  radial-gradient(55% 45% at 8% 0%, #c7d2fe 0%, rgba(199, 210, 254, 0) 70%),
-  radial-gradient(45% 40% at 100% 12%, #bae6fd 0%, rgba(186, 230, 253, 0) 70%),
-  radial-gradient(50% 45% at 85% 100%, #ddd6fe 0%, rgba(221, 214, 254, 0) 70%),
-  radial-gradient(40% 35% at 0% 85%, #bfdbfe 0%, rgba(191, 219, 254, 0) 70%),
-  linear-gradient(180deg, #f8faff 0%, #eef2ff 100%); }
+  radial-gradient(38% 30% at 6% 4%, #93c5fd 0%, rgba(147, 197, 253, 0) 72%),
+  radial-gradient(34% 30% at 98% 18%, #a5b4fc 0%, rgba(165, 180, 252, 0) 72%),
+  radial-gradient(40% 32% at 88% 96%, #c4b5fd 0%, rgba(196, 181, 253, 0) 72%),
+  radial-gradient(36% 30% at 2% 70%, #7dd3fc 0%, rgba(125, 211, 252, 0) 72%),
+  radial-gradient(30% 22% at 50% 45%, #e0e7ff 0%, rgba(224, 231, 255, 0) 72%),
+  linear-gradient(180deg, #eef2ff 0%, #e8eeff 100%); }
 /* Glass text fields: the field shows keyboard focus, not the bare input inside it. */
 .form-input input:focus-visible { outline: none; }
 .form-input:has(input:focus-visible) { outline: 2px solid var(--app-focus); outline-offset: 3px; }

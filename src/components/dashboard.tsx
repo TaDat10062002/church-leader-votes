@@ -359,15 +359,17 @@ export default function Dashboard({ initial }: { initial: Awaited<ReturnType<typ
         ref={resetDialog}
         aria-labelledby="reset-election-title"
         aria-describedby="reset-election-description"
-        className="native-modal m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border-0 bg-transparent p-0 text-ink"
+        // Not a scroll box (the browser makes a modal dialog one): the glass draws past the card, and that would scroll.
+        className="native-modal m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-visible rounded-2xl border-0 bg-transparent p-0 text-ink"
         onCancel={(event) => {
           event.preventDefault();
           if (!resetBusy) setResetOpen(false);
         }}
         onClose={() => setResetOpen(false)}
       >
-        <Card className="p-6 sm:p-7">
-          <div className="flex items-start gap-4">
+        <Card className="flex max-h-[calc(100dvh-2rem)] flex-col p-6 sm:p-7">
+          {/* On a short screen the text scrolls; the buttons stay. */}
+          <div className="flex min-h-0 items-start gap-4 overflow-y-auto">
             <Chip className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--app-danger-bg)] text-[var(--app-danger)]">
               <AlertTriangle size={21} />
             </Chip>

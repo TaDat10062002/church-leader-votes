@@ -1,10 +1,11 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check, LoaderCircle, RotateCcw, Send, X } from "lucide-react";
+import { GlassSlideToConfirm } from "@/components/liquid-glass";
 import { Button } from "@/components/ui/button";
-import { Card, Surface, surfaceClassName } from "@/components/ui/card";
+import { Card, Panel } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
@@ -14,12 +15,15 @@ import { canOptimizeCandidateImage } from "@/lib/candidate-image";
 import { useLocale } from "@/components/locale/locale-provider";
 import Image from "next/image";
 
+/** How a send ended: sent, refused because this device already voted, or failed (worth trying again). */
+export type SubmitOutcome = "sent" | "alreadyVoted" | "failed";
+
 type Props = {
   candidates: Candidate[];
   error: string;
   setError: (value: string) => void;
   sending: boolean;
-  onSubmit: (candidateIds: string[]) => Promise<boolean>;
+  onSubmit: (candidateIds: string[]) => Promise<SubmitOutcome>;
 };
 
 const CandidateOption = memo(function CandidateOption({
@@ -36,12 +40,13 @@ const CandidateOption = memo(function CandidateOption({
   const selected = slotIndex >= 0;
 
   return (
+    <Card look="liquid" selected={selected} className="min-w-0 rounded-2xl">
     <button
       type="button"
       data-candidate-id={candidate.id}
       aria-pressed={selected}
       aria-label={`${name}${selected ? t("candidateSelectedAt", { slot: number(slotIndex + 1) }) : t("tapToSelect")}`}
-      className={cn(surfaceClassName, "group flex min-h-[7rem] min-w-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-2xl px-2 py-3 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2", selected ? "border-moss bg-blue-50/90 ring-1 ring-moss/40" : "hover:border-moss/40 hover:bg-white/90")}
+      className={cn("group flex min-h-[7rem] w-full min-w-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-[inherit] px-2 py-3 text-center outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2", selected && "ring-2 ring-inset ring-moss/70")}
     >
       <span className="relative block h-12 w-12 shrink-0 sm:h-14 sm:w-14">
         <Image
@@ -67,6 +72,7 @@ const CandidateOption = memo(function CandidateOption({
         {selected ? t("candidateSelected") : ""}
       </span>
     </button>
+    </Card>
   );
 });
 
@@ -74,19 +80,20 @@ function BallotSlot({
   index,
   candidate,
   onRemove,
+  inSheet,
 }: {
   index: number;
   candidate?: Candidate;
   onRemove: () => void;
+  /** On the mobile sheet, itself glass over the page: clear glass there would bend the page under the sheet. */
+  inSheet: boolean;
 }) {
   const { locale, t, number } = useLocale();
   const name = candidate ? candidateName(candidate, locale) : "";
-  return (
-    <Surface
-      role="group"
-      aria-label={`${t("ballotSlot", { index: number(index + 1) })}${candidate ? `, ${name}` : t("slotEmpty")}`}
-      className={`relative flex min-h-[5.25rem] min-w-0 flex-col justify-between rounded-2xl p-1.5 text-left transition sm:min-h-[5.5rem] sm:p-2 ${candidate ? "border-moss/35 bg-moss/10" : "border-dashed border-ink/15 bg-white/40"}`}
-    >
+  const label = `${t("ballotSlot", { index: number(index + 1) })}${candidate ? `, ${name}` : t("slotEmpty")}`;
+  const layout = "relative flex min-h-[5.25rem] min-w-0 flex-col justify-between rounded-2xl p-1.5 text-left sm:min-h-[5.5rem] sm:p-2";
+  const content = (
+    <>
       <div className="flex items-center justify-between gap-1">
         <span
           className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold sm:h-6 sm:w-6 sm:text-xs ${candidate ? "bg-moss text-[color:var(--app-on-moss)]" : "bg-ink/5 text-ink/75"}`}
@@ -129,7 +136,15 @@ function BallotSlot({
           {t("emptySlot")}
         </span>
       )}
-    </Surface>
+    </>
+  );
+  if (!candidate) {
+    return <div role="group" aria-label={label} className={cn(layout, "border border-dashed border-ink/20 bg-white/25")}>{content}</div>;
+  }
+  return inSheet ? (
+    <Card role="group" aria-label={label} material="tinted" className={cn(layout, "bg-blue-50")}>{content}</Card>
+  ) : (
+    <Card role="group" aria-label={label} look="liquid" selected className={layout}>{content}</Card>
   );
 }
 
@@ -145,6 +160,15 @@ export default function BallotBuilder({
     Array(9).fill(null),
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // The slide has sent the ballot: it stays confirmed (not dimmed) while the page moves on.
+  const [sent, setSent] = useState(false);
+  // What the slide says if the ballot was not sent; none after a cancel (it just goes back).
+  const [slideError, setSlideError] = useState<string>();
+  // This device has voted already: sliding again can only be refused again.
+  const [alreadyVoted, setAlreadyVoted] = useState(false);
+  // The slide waits on the dialog: settled by the dialog's confirm or cancel.
+  const slideWait = useRef<{ resolve: () => void; reject: (error: Error) => void } | null>(null);
+  const slideBox = useRef<HTMLDivElement>(null);
   const [ballotOpen, setBallotOpen] = useState(false);
   const selectedIds = slots.filter((id): id is string => Boolean(id));
   const slotByCandidate = new Map(
@@ -178,36 +202,62 @@ export default function BallotBuilder({
     setError("");
   }
 
+  // Sliding to the end opens the confirmation; the slide waits on it. Cancelled, the slide
+  // goes back; not sent, it springs back and says so (the page's notice gives the reason).
   function requestSubmit() {
     if (!selectedIds.length) {
       setError(t("ballotInvalid"));
-      return;
+      throw new Error(t("ballotInvalid"));
     }
     setError("");
+    setSlideError(undefined);
     setConfirmOpen(true);
+    return new Promise<void>((resolve, reject) => {
+      slideWait.current = { resolve, reject };
+    });
+  }
+
+  function cancelSubmit() {
+    setConfirmOpen(false);
+    slideWait.current?.reject(new Error("cancelled"));
+    slideWait.current = null;
   }
 
   async function submit() {
     setConfirmOpen(false);
-    if (await onSubmit(selectedIds)) setSlots(Array(9).fill(null));
+    const wait = slideWait.current;
+    slideWait.current = null;
+    const outcome = await onSubmit(selectedIds);
+    if (outcome === "sent") {
+      setSent(true);
+      setSlots(Array(9).fill(null));
+      wait?.resolve();
+      return;
+    }
+    const reason = t(outcome === "alreadyVoted" ? "slideAlreadyVoted" : "sendFailedRetry");
+    if (outcome === "alreadyVoted") setAlreadyVoted(true);
+    setSlideError(reason);
+    wait?.reject(new Error(reason));
   }
 
   const selectedNames = selectedIds
     .map((id) => byId.get(id))
     .filter((candidate): candidate is Candidate => Boolean(candidate))
     .map((candidate) => candidateName(candidate, locale));
-  const ballotSlots = slots.map((id, index) => (
+
+  const ballotSlots = (inSheet: boolean) => slots.map((id, index) => (
     <BallotSlot
       key={index}
       index={index}
       candidate={id ? byId.get(id) : undefined}
       onRemove={() => clearSlot(index)}
+      inSheet={inSheet}
     />
   ));
 
   return (
     <>
-      <Card className="mx-auto mt-6 max-w-5xl p-4 sm:mt-8 sm:p-6 lg:max-w-6xl">
+      <Panel className="mx-auto mt-6 max-w-5xl p-4 sm:mt-8 sm:p-6 lg:max-w-6xl">
         <div className="mb-2 flex items-end justify-between gap-2 sm:mb-3">
           <div>
             <h2 className="text-base font-semibold text-ink sm:text-lg">
@@ -241,9 +291,9 @@ export default function BallotBuilder({
             />
           ))}
         </div>
-      </Card>
+      </Panel>
 
-      <Card className="mx-auto mt-3 hidden max-w-5xl p-2.5 sm:mt-6 sm:block sm:p-5 lg:max-w-6xl lg:p-6">
+      <Panel className="mx-auto mt-3 hidden max-w-5xl p-2.5 sm:mt-6 sm:block sm:p-5 lg:max-w-6xl lg:p-6">
         <div className="mb-2 flex items-center justify-between gap-2 sm:mb-3 lg:mb-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.16em] text-moss sm:text-xs">
@@ -261,9 +311,9 @@ export default function BallotBuilder({
           </Chip>
         </div>
         <div className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:gap-4">
-          {ballotSlots}
+          {ballotSlots(false)}
         </div>
-      </Card>
+      </Panel>
 
       <DialogPrimitive.Root open={ballotOpen} onOpenChange={setBallotOpen}>
         <DialogPrimitive.Portal>
@@ -295,8 +345,9 @@ export default function BallotBuilder({
                 {t("selectedCount", { count: number(selectedIds.length) })}
               </p>
               {/* The glass pane never scrolls (its glass would be clipped); the slots scroll inside it. */}
-              <div className="-mx-1 min-h-0 overflow-y-auto px-1 py-1">
-                <div className="grid grid-cols-3 gap-2">{ballotSlots}</div>
+              {/* The glass of the slots and their buttons draws past them: clipped, so it never scrolls. */}
+              <div className="-mx-3 min-h-0 overflow-y-auto">
+                <div className="grid grid-cols-3 gap-2 overflow-clip px-3 py-2">{ballotSlots(true)}</div>
               </div>
               <div className="mt-4 flex gap-2">
                 <Button
@@ -319,7 +370,9 @@ export default function BallotBuilder({
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
         <Card
-          className="ballot-actions fixed inset-x-2 bottom-2 z-20 p-2.5 pb-[calc(env(safe-area-inset-bottom)+.625rem)] sm:relative sm:inset-auto sm:mx-auto sm:mt-6 sm:max-w-2xl sm:p-4"
+          look="liquid"
+          // Out of the layout under the open sheet: its glass buttons stand where the sheet's do, and glass buttons that overlap melt into one.
+          className={cn("ballot-actions fixed inset-x-2 bottom-2 z-20 p-2.5 pb-[calc(env(safe-area-inset-bottom)+.625rem)] sm:relative sm:inset-auto sm:mx-auto sm:mt-6 sm:max-w-2xl sm:p-4", ballotOpen && "max-sm:hidden")}
         >
           {error && (
             <p
@@ -356,30 +409,35 @@ export default function BallotBuilder({
               <RotateCcw size={16} />
               <span className="hidden sm:inline">{t("clearSelection")}</span>
             </Button>
+            <div ref={slideBox} className="min-w-0 flex-1 sm:w-80 sm:flex-none">
+              <GlassSlideToConfirm
+                size="md"
+                fillClassName="bg-moss text-white"
+                pendingLabel={t(sending ? "sendingBallot" : "awaitingConfirm")}
+                successLabel={t("ballotSent")}
+                errorLabel={slideError}
+                disabled={alreadyVoted || (!sent && selectedIds.length === 0)}
+                onConfirm={requestSubmit}
+              >
+                {t("slideToSend")}
+              </GlassSlideToConfirm>
+            </div>
             <DialogPrimitive.Root
               open={confirmOpen}
-              onOpenChange={setConfirmOpen}
+              onOpenChange={(open) => {
+                if (!open) cancelSubmit();
+              }}
             >
-              <DialogPrimitive.Trigger asChild>
-                <Button
-                  className="w-full sm:w-auto sm:px-10"
-                  onClick={requestSubmit}
-                  disabled={sending || selectedIds.length === 0}
-                  aria-busy={sending}
-                >
-                  {sending ? (
-                    <LoaderCircle size={17} className="animate-spin" />
-                  ) : (
-                    <Send size={16} />
-                  )}
-                  {t("sendBallot")}
-                </Button>
-              </DialogPrimitive.Trigger>
               <DialogPrimitive.Portal>
                 <DialogPrimitive.Overlay className="modal-backdrop fixed inset-0 z-50" />
                 <DialogPrimitive.Content
                   asChild
                   className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 text-ink shadow-xl outline-none"
+                  // No trigger to return to: focus goes back to the slide.
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    slideBox.current?.querySelector<HTMLElement>("[role=slider]")?.focus();
+                  }}
                 >
                   <Card>
                     <DialogPrimitive.Title className="text-lg font-semibold">

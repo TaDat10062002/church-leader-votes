@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Surface, surfaceClassName } from "@/components/ui/card";
-import { IconButton } from "@/components/ui/icon-button";
 import { Chip } from "@/components/ui/chip";
 import { AppHeader } from "@/components/ui/app-header";
 import { cn } from "@/lib/utils";
@@ -358,16 +357,17 @@ export default function ImportRoster() {
                 onAnimationStart={() => followListLoading(draft.id)}
               >
                 <Surface className="group relative p-3 text-center transition-shadow duration-200 hover:shadow-soft sm:p-4">
-                  <IconButton
-                    size="md"
+                  {/* Plain, not glass: glass buttons that overlap melt into one, and this list scrolls under the glass bar below. */}
+                  <button
+                    type="button"
                     aria-label={t("removeCandidateNamed", {
                       name: candidateName(draft.candidate, locale),
                     })}
                     onClick={() => remove(draft.id)}
-                    className="absolute right-2 top-2 text-ink/65 hover:text-[var(--app-danger)]"
+                    className={cn(surfaceClassName, "absolute right-2 top-2 grid size-10 cursor-pointer place-items-center rounded-full text-ink/65 transition-colors hover:text-[var(--app-danger)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-focus)]")}
                   >
-                    <Trash2 size={16} />
-                  </IconButton>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
                   <Image
                     src={draft.candidate.image}
                     width={96}
@@ -392,7 +392,7 @@ export default function ImportRoster() {
         )}
       </section>
       <Card
-        className="sticky bottom-3 z-10 mt-8 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+        className="sticky bottom-3 z-30 mt-8 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5"
       >
         <p className="px-2 text-sm text-ink/60">
           {waiting.length
